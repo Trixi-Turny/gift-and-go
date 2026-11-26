@@ -24,13 +24,13 @@ service:
   ip-validation:
     validation-url: http://ip-api.com/json/
     forbidden-country-codes:
-      - Ch
-      - ES
-      - US
+      - "CH"
+      - "ES"
+      - "US"
     forbidden-data-centres:
-      - Amazon Technologies Inc.
-      - Google LLC
-      - Microsoft Corporation
+      - "Amazon Technologies Inc."
+      - "Google LLC"
+      - "Microsoft Corporation"
 
 
 logging:

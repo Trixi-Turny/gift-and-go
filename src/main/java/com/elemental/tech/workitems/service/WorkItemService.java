@@ -6,19 +6,18 @@ import com.elemental.tech.workitems.api.dto.WorkItemResponse;
 import com.elemental.tech.workitems.api.exception.WorkItemNotFoundException;
 import com.elemental.tech.workitems.domain.WorkItem;
 import com.elemental.tech.workitems.persistence.WorkItemRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@RequiredArgsConstructor(onConstructor = @__(@Autowired))
 public class WorkItemService {
 
     private final WorkItemRepository repository;
-
-    public WorkItemService(WorkItemRepository repository) {
-        this.repository = repository;
-    }
 
     @Transactional
     public WorkItemResponse create(CreateWorkItemRequest request) {

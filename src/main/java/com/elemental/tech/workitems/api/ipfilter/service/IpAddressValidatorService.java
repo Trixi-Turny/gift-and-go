@@ -3,21 +3,19 @@ package com.elemental.tech.workitems.api.ipfilter.service;
 
 import com.elemental.tech.workitems.api.ipfilter.config.IPFilterConfiguration;
 import com.elemental.tech.workitems.api.ipfilter.dto.IPValidationResponse;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import reactor.core.publisher.Mono;
 
 @Service
+@RequiredArgsConstructor(onConstructor = @__(@Autowired))
 public class IpAddressValidatorService {
-    @Autowired
-    private IPFilterConfiguration ipFilterConfiguration;
+
 
     private final WebClient webClient;
-
-    public IpAddressValidatorService(WebClient webClient) {
-        this.webClient = webClient;
-    }
+    private final IPFilterConfiguration ipFilterConfiguration;
 
     public boolean isForbiddenRequest(String Ip) {
 

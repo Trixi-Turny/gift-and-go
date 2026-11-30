@@ -9,10 +9,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
-import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
@@ -20,20 +18,14 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 import org.springframework.web.reactive.function.client.WebClient;
 
-import java.io.IOException;
 import java.util.List;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
-import static org.mockito.Mockito.when;
 
 
 @ExtendWith({SpringExtension.class, MockitoExtension.class})
-@EnableConfigurationProperties({IPFilterConfiguration.class})
 @Import(IpAddressValidatorServiceTest.Config.class)
 class IpAddressValidatorServiceTest {
-
-    @Mock
-    IPFilterConfiguration ipFilterConfiguration;
 
     @Autowired
     @InjectMocks
@@ -58,16 +50,18 @@ class IpAddressValidatorServiceTest {
         }
 
         @Bean
-        public IpAddressValidatorService client(WebClient webClient) {
-            return new IpAddressValidatorService(webClient);
+        public IPFilterConfiguration ipFilterConfiguration() {
+            return new IPFilterConfiguration("some/url", List.of("US", "CH"), List.of("Google LLP"));
+        };
+
+        @Bean
+        public IpAddressValidatorService client(WebClient webClient, IPFilterConfiguration configuration) {
+            return new IpAddressValidatorService(webClient, configuration);
         }
     }
 
     @BeforeEach
-    public void setup() throws IOException {
-        when(ipFilterConfiguration.forbiddenCountryCodes()).thenReturn(List.of("US", "CH"));
-        when(ipFilterConfiguration.forbiddenDataCentres()).thenReturn(List.of("Google LLP"));
-
+    public void setup() {
         server.start();
     }
 

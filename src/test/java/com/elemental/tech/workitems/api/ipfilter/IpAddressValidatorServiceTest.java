@@ -1,5 +1,7 @@
 package com.elemental.tech.workitems.api.ipfilter;
 
+import com.elemental.tech.workitems.api.ipfilter.config.IPFilterConfiguration;
+import com.elemental.tech.workitems.api.ipfilter.service.IpAddressValidatorService;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.core.WireMockConfiguration;
 import org.junit.jupiter.api.Assertions;

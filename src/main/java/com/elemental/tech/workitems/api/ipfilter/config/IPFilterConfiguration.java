@@ -1,4 +1,4 @@
-package com.elemental.tech.workitems.api.ipfilter;
+package com.elemental.tech.workitems.api.ipfilter.config;
 
 
 import jakarta.validation.constraints.NotEmpty;

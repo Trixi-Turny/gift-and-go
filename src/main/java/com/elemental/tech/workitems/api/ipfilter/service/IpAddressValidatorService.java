@@ -1,6 +1,8 @@
-package com.elemental.tech.workitems.api.ipfilter;
+package com.elemental.tech.workitems.api.ipfilter.service;
 
 
+import com.elemental.tech.workitems.api.ipfilter.config.IPFilterConfiguration;
+import com.elemental.tech.workitems.api.ipfilter.dto.IPValidationResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -25,12 +27,12 @@ public class IpAddressValidatorService {
         if (response != null) {
             boolean isForbiddenCountry = false;
             boolean isForbiddenIsp = false;
-            if (response.getIsp() != null) {
-                isForbiddenIsp = ipFilterConfiguration.forbiddenDataCentres().contains(response.getIsp());
+            if (response.isp() != null) {
+                isForbiddenIsp = ipFilterConfiguration.forbiddenDataCentres().contains(response.isp());
             }
-            if (response.getCountryCode() != null) {
+            if (response.countryCode() != null) {
 
-                isForbiddenCountry = ipFilterConfiguration.forbiddenCountryCodes().contains(response.getCountryCode());
+                isForbiddenCountry = ipFilterConfiguration.forbiddenCountryCodes().contains(response.countryCode());
             }
             return isForbiddenCountry || isForbiddenIsp;
         }

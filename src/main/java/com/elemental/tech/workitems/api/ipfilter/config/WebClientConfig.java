@@ -1,4 +1,4 @@
-package com.elemental.tech.workitems.api.ipfilter;
+package com.elemental.tech.workitems.api.ipfilter.config;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;

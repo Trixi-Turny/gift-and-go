@@ -1,6 +1,7 @@
 package com.elemental.tech.workitems.api;
 
 import com.elemental.tech.workitems.api.exception.ForbiddenStateTransitionException;
+import com.elemental.tech.workitems.api.exception.IpValidatorServiceException;
 import com.elemental.tech.workitems.api.exception.WorkItemNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -45,6 +46,15 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity
                 .status(HttpStatus.CONFLICT)
+                .body(ex.getMessage());
+    }
+
+    @ExceptionHandler(IpValidatorServiceException.class)
+    public ResponseEntity<String> handleIpValidatorServiceException(
+            IpValidatorServiceException ex) {
+
+        return ResponseEntity
+                .badRequest()
                 .body(ex.getMessage());
     }
 }

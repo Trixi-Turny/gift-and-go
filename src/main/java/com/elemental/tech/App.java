@@ -1,6 +1,6 @@
 package com.elemental.tech;
 
-import com.elemental.tech.workitems.api.ipfilter.IPFilterConfiguration;
+import com.elemental.tech.workitems.api.ipfilter.config.IPFilterConfiguration;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

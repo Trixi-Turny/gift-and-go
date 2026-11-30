@@ -1,5 +1,7 @@
 package com.elemental.tech.workitems.api.ipfilter;
 
+import com.elemental.tech.workitems.api.ipfilter.service.IpAddressValidatorService;
+import com.elemental.tech.workitems.persistence.RequestLogRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -21,7 +23,7 @@ import static org.mockito.Mockito.when;
 
 
 @ExtendWith(MockitoExtension.class)
-class IPFilterTest {
+class IPLoggingFilterTest {
 
     @Mock
     private IpAddressValidatorService ipAddressValidatorService;
@@ -35,8 +37,11 @@ class IPFilterTest {
     @Mock
     private FilterChain filterChain;
 
+    @Mock
+    private  RequestLogRepository requestLogRepository;
+
     @InjectMocks
-    private IPFilter ipFilter = new IPFilter();
+    private IPLoggingFilter ipFilter = new IPLoggingFilter();
 
     @BeforeEach
     public void setup() throws IOException {

@@ -1,5 +1,6 @@
 package com.elemental.tech.workitems.domain;
 
+import com.elemental.tech.workitems.api.exception.ForbiddenStateTransitionException;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -57,7 +58,7 @@ public class WorkItem {
             this.status = newStatus;
             touch();
         } else {
-            throw new IllegalStateException("Cannot transition to status " + newStatus);
+            throw new ForbiddenStateTransitionException("Cannot transition status from " + this.status + " to " + newStatus);
         }
     }
 
@@ -79,8 +80,13 @@ public class WorkItem {
         static {
             Map<Status, Set<Status>> transitions = new EnumMap<>(Status.class);
 
-            transitions.put(OPEN, EnumSet.of(IN_PROGRESS, DONE));
-            transitions.put(IN_PROGRESS, EnumSet.of(DONE));
+            transitions.put(OPEN, EnumSet.of(IN_PROGRESS, CANCELLED, DONE));
+            transitions.put(IN_PROGRESS, EnumSet.of(CANCELLED, DONE));
+
+            //Assuming Cancelled and Done are terminal states
+            transitions.put(CANCELLED, null);
+            transitions.put(DONE, null);
+
 
             allowedTransitions = Collections.unmodifiableMap(transitions);
         }

@@ -20,7 +20,6 @@ import java.io.StringWriter;
 import static jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN;
 import static org.mockito.Mockito.*;
 
-
 @ExtendWith(MockitoExtension.class)
 class IPLoggingFilterTest {
 
@@ -40,11 +39,13 @@ class IPLoggingFilterTest {
     private  RequestLogRepository requestLogRepository;
 
     @InjectMocks
-    private IPLoggingFilter ipFilter = new IPLoggingFilter();
+    private IPLoggingFilter ipFilter;
+
+    private static final String IP_ADDRESS = "127.0.0.1";
 
     @BeforeEach
     public void setup() throws IOException {
-        when(request.getRemoteAddr()).thenReturn("127.0.0.1");
+        when(request.getRemoteAddr()).thenReturn(IP_ADDRESS);
 
     }
 
@@ -53,7 +54,7 @@ class IPLoggingFilterTest {
         // Given
 
         when(response.getWriter()).thenReturn(new PrintWriter(new StringWriter()));
-        when(ipAddressValidatorService.isForbiddenRequest("127.0.0.1")).thenReturn(true);
+        when(ipAddressValidatorService.isForbiddenRequest(IP_ADDRESS)).thenReturn(true);
 
         //When
         ipFilter.doFilterInternal(request, response, filterChain);
@@ -68,7 +69,7 @@ class IPLoggingFilterTest {
     @Test
     void shouldAllowValidRequests() throws Exception {
         // Given
-        when(ipAddressValidatorService.isForbiddenRequest("127.0.0.1")).thenReturn(false);
+        when(ipAddressValidatorService.isForbiddenRequest(IP_ADDRESS)).thenReturn(false);
 
         //When
         ipFilter.doFilterInternal(request, response, filterChain);

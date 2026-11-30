@@ -10,7 +10,6 @@ import jakarta.annotation.Nonnull;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.Ordered;
@@ -24,17 +23,19 @@ import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 
 @Component
-@RequiredArgsConstructor
 @Order(Ordered.HIGHEST_PRECEDENCE)
 @Slf4j
 public class IPLoggingFilter extends OncePerRequestFilter {
 
-    @Autowired
-    private IpAddressValidatorService validatorService;
+    private final IpAddressValidatorService validatorService;
+
+    private final RequestLogRepository requestLogRepository;
 
     @Autowired
-    private RequestLogRepository requestLogRepository;
-
+    public IPLoggingFilter(IpAddressValidatorService validatorService, RequestLogRepository requestLogRepository) {
+        this.validatorService = validatorService;
+        this.requestLogRepository = requestLogRepository;
+    }
 
     @Override
     public void doFilterInternal(@Nonnull HttpServletRequest request,

@@ -1,6 +1,7 @@
 package com.elemental.tech.workitems.api.ipfilter;
 
 import com.elemental.tech.workitems.api.ipfilter.service.IpAddressValidatorService;
+import com.elemental.tech.workitems.domain.RequestLog;
 import com.elemental.tech.workitems.persistence.RequestLogRepository;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.http.HttpServletRequest;
@@ -10,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.IOException;
@@ -18,8 +18,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 
 import static jakarta.servlet.http.HttpServletResponse.SC_FORBIDDEN;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 
 @ExtendWith(MockitoExtension.class)
@@ -59,7 +58,9 @@ class IPLoggingFilterTest {
         //When
         ipFilter.doFilterInternal(request, response, filterChain);
         // Then
-        Mockito.verify(response).setStatus(SC_FORBIDDEN);
+       verify(response).setStatus(SC_FORBIDDEN);
+       verify(requestLogRepository, atMostOnce()).save(any(RequestLog.class));
+
 
     }
 
@@ -73,8 +74,8 @@ class IPLoggingFilterTest {
         ipFilter.doFilterInternal(request, response, filterChain);
 
         // Then
-        Mockito.verify( response, never()).setStatus(SC_FORBIDDEN);
-
+        verify( response, never()).setStatus(SC_FORBIDDEN);
+        verify(requestLogRepository, atMostOnce()).save(any(RequestLog.class));
 
     }
 

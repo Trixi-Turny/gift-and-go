@@ -21,6 +21,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
 
 @Component
 @RequiredArgsConstructor
@@ -63,7 +64,7 @@ public class IPLoggingFilter extends OncePerRequestFilter {
         } finally {
 
             long timeLapsedMs =
-                    (System.nanoTime() - startTime) / 1_000_000;
+                    TimeUnit.NANOSECONDS.toMillis((System.nanoTime() - startTime));
 
             int responseCode = response.getStatus();
 

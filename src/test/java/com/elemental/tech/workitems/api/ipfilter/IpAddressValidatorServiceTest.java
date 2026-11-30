@@ -83,25 +83,47 @@ class IpAddressValidatorServiceTest {
 
     @Test
     public void validateForbiddenIPResponseWhenForbiddenCountryCode() {
+
+        //Given
         String response = """
                 {"isp": "Some Host",
                  "countryCode": "CH"
                  }""";
+        //When
         stubJsonValidationResponse(response);
-        boolean result = service.isForbiddenRequest("127.0.0.1");
-        Assertions.assertTrue(result);
+        //Then
+        Assertions.assertTrue(service.isForbiddenRequest("127.0.0.1"));
     }
 
 
     @Test
     public void validateValidIPResponse() {
+        //Given
         String response = """
                 {"isp": "Some Host",
                  "countryCode": "HU"
                  }""";
 
+        //When
         stubJsonValidationResponse(response);
-        boolean result = service.isForbiddenRequest("127.0.0.1");
-        Assertions.assertFalse(result);
+
+        //Then
+        Assertions.assertFalse(service.isForbiddenRequest("127.0.0.1"));
+    }
+
+    @Test
+    public void validateForbiddenIPResponseWhenForbiddenCountryAndIsp() {
+        //Given
+        String response = """
+                {"isp": "Google LLP",
+                 "countryCode": "CH"
+                 }""";
+
+
+        //When
+        stubJsonValidationResponse(response);
+
+        //Then
+        Assertions.assertTrue(service.isForbiddenRequest("127.0.0.1"));
     }
 }

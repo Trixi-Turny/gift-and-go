@@ -1,17 +1,16 @@
 package com.elemental.tech.workitems.api;
 
 import com.elemental.tech.workitems.api.dto.CreateWorkItemRequest;
+import com.elemental.tech.workitems.api.dto.UpdateWorkItemRequest;
 import com.elemental.tech.workitems.api.dto.WorkItemResponse;
 import com.elemental.tech.workitems.service.WorkItemService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-/*
-    TODO: please enhance
- */
 @RestController
 @RequestMapping("/api/work-items")
 public class WorkItemController {
@@ -22,9 +21,9 @@ public class WorkItemController {
         this.service = service;
     }
 
-    @PostMapping
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseStatus(HttpStatus.CREATED)
-    public WorkItemResponse create (@Valid @RequestBody CreateWorkItemRequest request) {
+    public WorkItemResponse create(@Valid @RequestBody CreateWorkItemRequest request) {
         return service.create(request);
     }
 
@@ -38,7 +37,8 @@ public class WorkItemController {
         return service.get(id);
     }
 
-    // TODO: implement PATCH endpoint for status transition with validation & concur strategy.
-
-
+    @PatchMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public WorkItemResponse updateWorkItemStatus(@PathVariable Long id, @Valid @RequestBody UpdateWorkItemRequest request) {
+        return service.update(id, request);
+    }
 }

@@ -6,5 +6,4 @@ public class ForbiddenStateTransitionException extends RuntimeException {
         super(message);
     }
 
-
 }

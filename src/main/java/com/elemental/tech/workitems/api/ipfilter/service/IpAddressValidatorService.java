@@ -1,13 +1,16 @@
 package com.elemental.tech.workitems.api.ipfilter.service;
 
 
+import com.elemental.tech.workitems.api.exception.IpValidatorServiceException;
 import com.elemental.tech.workitems.api.ipfilter.config.IPFilterConfiguration;
 import com.elemental.tech.workitems.api.ipfilter.dto.IPValidationResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
-import reactor.core.publisher.Mono;
+import reactor.util.retry.Retry;
+
+import java.io.IOException;
 
 @Service
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
@@ -44,8 +47,9 @@ public class IpAddressValidatorService implements IpAddressValidator {
         return webClient.get().uri("/"+ip)
                 .retrieve()
                 .bodyToMono(IPValidationResponse.class)
-                .onErrorResume(e -> Mono.empty()) // We could think about what's best to do here
+                .retryWhen(Retry.max(5)
+                        .filter(throwable -> throwable instanceof IOException))
+                .doOnError(e -> {throw new IpValidatorServiceException("Could not retrieve IP information");})
                 .block();
     }
-
 }

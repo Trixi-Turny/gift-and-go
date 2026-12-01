@@ -3,7 +3,7 @@ package com.elemental.tech.workitems.api.ipfilter;
 
 import com.elemental.tech.workitems.api.exception.IpValidatorServiceException;
 import com.elemental.tech.workitems.api.ipfilter.dto.IPValidationResponse;
-import com.elemental.tech.workitems.api.ipfilter.service.IpAddressValidatorService;
+import com.elemental.tech.workitems.api.ipfilter.service.IpAddressValidator;
 import com.elemental.tech.workitems.domain.RequestLog;
 import com.elemental.tech.workitems.persistence.RequestLogRepository;
 import jakarta.annotation.Nonnull;
@@ -29,7 +29,7 @@ import java.util.concurrent.TimeUnit;
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
 public class IPLoggingFilter extends OncePerRequestFilter {
 
-    private final IpAddressValidatorService validatorService;
+    private final IpAddressValidator validatorService;
 
     private final RequestLogRepository requestLogRepository;
 
@@ -47,7 +47,7 @@ public class IPLoggingFilter extends OncePerRequestFilter {
 
         IPValidationResponse ipValidationResponse = null;
         try {
-            ipValidationResponse = validatorService.validateIP(clientIp);
+            ipValidationResponse = validatorService.fetchIpInformation(clientIp);
 
             if (validatorService.isForbiddenRequest(clientIp)) {
                 response.setStatus(HttpServletResponse.SC_FORBIDDEN);

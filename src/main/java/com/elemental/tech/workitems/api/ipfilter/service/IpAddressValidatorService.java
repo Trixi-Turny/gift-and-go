@@ -11,15 +11,16 @@ import reactor.core.publisher.Mono;
 
 @Service
 @RequiredArgsConstructor(onConstructor = @__(@Autowired))
-public class IpAddressValidatorService {
+public class IpAddressValidatorService implements IpAddressValidator {
 
 
     private final WebClient webClient;
     private final IPFilterConfiguration ipFilterConfiguration;
 
+    @Override
     public boolean isForbiddenRequest(String Ip) {
 
-        IPValidationResponse response = validateIP(Ip);
+        IPValidationResponse response = fetchIpInformation(Ip);
 
 
         if (response != null) {
@@ -38,13 +39,13 @@ public class IpAddressValidatorService {
         return false;
     }
 
-    public IPValidationResponse validateIP(String ip) {
+    @Override
+    public IPValidationResponse fetchIpInformation(String ip) {
         return webClient.get().uri("/"+ip)
                 .retrieve()
                 .bodyToMono(IPValidationResponse.class)
                 .onErrorResume(e -> Mono.empty()) // We could think about what's best to do here
                 .block();
     }
-
 
 }

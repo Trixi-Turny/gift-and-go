@@ -19,6 +19,20 @@ spring:
         format_sql: true
     open-in-view: false
 
+
+service:
+  ip-validation:
+    validation-url: http://ip-api.com/json/
+    forbidden-country-codes:
+      - "CH"
+      - "ES"
+      - "US"
+    forbidden-data-centres:
+      - "Amazon Technologies Inc."
+      - "Google LLC"
+      - "Microsoft Corporation"
+
+
 logging:
   level:
     org.hibernate.SQL: debug

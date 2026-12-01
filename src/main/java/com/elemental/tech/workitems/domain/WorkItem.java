@@ -1,22 +1,18 @@
 package com.elemental.tech.workitems.domain;
 
+import com.elemental.tech.workitems.api.exception.ForbiddenStateTransitionException;
+import jakarta.persistence.*;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+
 import java.time.Instant;
+import java.util.*;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
-import jakarta.persistence.Version;
-
-/*
-    TODO: Refactor this, use a library that will simplify this if we can?.
- */
 @Entity
 @Table(name = "work_item")
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class WorkItem {
 
     @Id
@@ -46,8 +42,6 @@ public class WorkItem {
     @Column(nullable = false)
     private Instant updatedAt;
 
-    protected WorkItem() {
-    }
 
     public WorkItem(String title, String description, Priority priority) {
         this.title = title;
@@ -58,64 +52,57 @@ public class WorkItem {
         this.updatedAt = this.createdAt;
     }
 
-    public void setTitle(String title) {
-        this.title = title;
-        touch();
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-        touch();
-    }
 
     public void transitionTo(Status newStatus) {
-        // TODO: enforce transitions (OPEN -> IN_PROGRESS -> DONE, etc.) and decide what to do on invalid transitions...
-        this.status = newStatus;
-        touch();
+        if (isAllowedTransitionTo(newStatus)) {
+            this.status = newStatus;
+            touch();
+        } else {
+            throw new ForbiddenStateTransitionException("Cannot transition status from " + this.status + " to " + newStatus);
+        }
     }
+
 
     private void touch() {
         this.updatedAt = Instant.now();
     }
 
-    public Long getId() {
-        return id;
-    }
-
-    public Long getVersion() {
-        return version;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public Status getStatus() {
-        return status;
-    }
-
-    public Priority getPriority() {
-        return priority;
-    }
-
-    public Instant getCreatedAt() {
-        return createdAt;
-    }
-
-    public Instant getUpdatedAt() {
-        return updatedAt;
-    }
 
     public enum Status {
         OPEN,
         IN_PROGRESS,
         DONE,
-        CANCELLED
+        CANCELLED;
+
+
+        private static final Map<Status, Set<Status>> allowedTransitions;
+
+        static {
+            Map<Status, Set<Status>> transitions = new EnumMap<>(Status.class);
+
+            transitions.put(OPEN, EnumSet.of(IN_PROGRESS, CANCELLED, DONE));
+            transitions.put(IN_PROGRESS, EnumSet.of(CANCELLED, DONE));
+
+            //Assuming Cancelled and Done are terminal states
+            transitions.put(CANCELLED, null);
+            transitions.put(DONE, null);
+
+
+            allowedTransitions = Collections.unmodifiableMap(transitions);
+        }
     }
+
+    /**
+     * Returns whether this status can transition to the requested target status or not.
+     *
+     * @param targetStatus the target status that we'd like to move to next.
+     * @return whether this status can transition to the requested target status or not.
+     */
+    public boolean isAllowedTransitionTo(final Status targetStatus) {
+        Set<Status> allowed = Status.allowedTransitions.get(this.status);
+        return allowed != null && allowed.contains(targetStatus);
+    }
+
 
     public enum Priority {
         LOW,
